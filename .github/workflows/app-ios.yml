@@ -16,7 +16,7 @@ jobs:
       PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || 'legio-app' }}
       BUNDLE_ID: kr.wsk.legio
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: subosito/flutter-action@v2
         with:
