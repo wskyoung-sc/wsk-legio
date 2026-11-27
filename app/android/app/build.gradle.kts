@@ -8,7 +8,8 @@ plugins {
 
 android {
     namespace = "kr.wsk.legio"
-    compileSdk = flutter.compileSdkVersion
+    // 알림·권한 플러그인이 SDK 37 이상을 요구
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
