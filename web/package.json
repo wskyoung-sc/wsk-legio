@@ -1,0 +1,3 @@
+{ "name":"legio-web-build","private":true,"type":"module",
+  "scripts":{"build":"esbuild firebase-entry.js --bundle --format=esm --minify --outfile=../public/vendor/firebase.js"},
+  "devDependencies":{"esbuild":"^0.24.0","firebase":"13.2.0"} }

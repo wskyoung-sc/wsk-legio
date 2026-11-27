@@ -1,0 +1,15 @@
+node_modules/
+functions/.secret.local
+functions/.env.local
+*.log
+seed/raw/
+# 실제 단원·회차 데이터(개인정보) — 공개 저장소에 올리지 않음
+seed/data.json
+# 서명 키·비밀값
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+app/android/key.properties
+functions/.env.*
+.firebase/

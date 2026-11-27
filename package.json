@@ -1,0 +1,10 @@
+{
+  "name": "legio-app", "private": true, "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-core.js",
+    "build:web": "cd web && npm install && npm run build",
+    "test": "npm run sync && cd functions && npm test",
+    "emulators": "npm run sync && firebase emulators:start --project demo-legio",
+    "deploy": "npm run sync && firebase deploy"
+  }
+}

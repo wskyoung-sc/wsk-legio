@@ -1,0 +1,47 @@
+# 처음 한 번: 관리자 등록 + 기본 데이터 넣기 (Actions 탭에서 직접 실행)
+name: 관리자 등록·기본 데이터
+
+on:
+  workflow_dispatch:
+    inputs:
+      admin_email:
+        description: "관리자로 등록할 Google 계정 이메일"
+        required: true
+      data:
+        description: "넣을 데이터"
+        type: choice
+        options: ["관리자만", "예시(쁘레시디움 4곳, 이름 없는 명단)", "비밀값 SEED_DATA_JSON"]
+        default: "관리자만"
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || 'legio-app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm ci
+        working-directory: functions
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: 넣기
+        working-directory: functions
+        env:
+          EMAIL: ${{ inputs.admin_email }}
+          MODE: ${{ inputs.data }}
+          SEED: ${{ secrets.SEED_DATA_JSON }}
+        run: |
+          case "$MODE" in
+            관리자만) node tools/seed.js "$EMAIL" --project "$PROJECT_ID" --no-data ;;
+            예시*) node tools/seed.js "$EMAIL" --project "$PROJECT_ID" --data ../seed/data.example.json ;;
+            *) if [ -z "$SEED" ]; then echo "::error::비밀값 SEED_DATA_JSON 이 없어요."; exit 1; fi
+               printf '%s' "$SEED" > "$RUNNER_TEMP/data.json"
+               node tools/seed.js "$EMAIL" --project "$PROJECT_ID" --data "$RUNNER_TEMP/data.json"
+               rm "$RUNNER_TEMP/data.json" ;;
+          esac

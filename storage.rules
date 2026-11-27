@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function acl() { return firestore.get(/databases/(default)/documents/allowlist/$(request.auth.token.email.lower())).data; }
+    function listed() { return request.auth != null && firestore.exists(/databases/(default)/documents/allowlist/$(request.auth.token.email.lower())); }
+    function canSee(pid) { return listed() && (acl().role == "admin" || acl().get("presidia", []).size() == 0 || pid in acl().presidia); }
+    function canEdit(pid) { return canSee(pid) && acl().role in ["admin", "editor"]; }
+
+    // 주회 사진: photos/{pid}/{회차}/{파일}
+    match /photos/{pid}/{no}/{file} {
+      allow read: if canSee(pid);
+      allow create: if canEdit(pid) && request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches("image/.*");
+      allow delete: if canEdit(pid);
+    }
+    // 월례보고서 HTML (Functions 가 씀)
+    match /monthly-reports/{pid}/{file} { allow read: if canSee(pid); allow write: if false; }
+  }
+}

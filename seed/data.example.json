@@ -1,0 +1,116 @@
+{
+ "config": {
+  "app": {
+   "curiaName": "모든 성인의 모후"
+  }
+ },
+ "presidia": {
+  "jabi": {
+   "name": "자비의 모후",
+   "order": 3,
+   "members": [
+    {
+     "name": "단원1",
+     "baptismal": "세례명",
+     "role": "단원",
+     "appointed": "",
+     "active": false
+    },
+    {
+     "name": "단원2",
+     "baptismal": "세례명",
+     "role": "단장",
+     "appointed": "2026. 11. 26.",
+     "active": true
+    },
+    {
+     "name": "단원3",
+     "baptismal": "세례명",
+     "role": "서기",
+     "appointed": "2026. 06. 16.",
+     "active": true
+    },
+    {
+     "name": "단원4",
+     "baptismal": "세례명",
+     "role": "회계",
+     "appointed": "2026. 06. 16.",
+     "active": true
+    },
+    {
+     "name": "단원5",
+     "baptismal": "세례명",
+     "role": "부단장",
+     "appointed": "2026. 11. 26.",
+     "active": true
+    },
+    {
+     "name": "단원6",
+     "baptismal": "세례명",
+     "role": "단원",
+     "appointed": "",
+     "active": false
+    },
+    {
+     "name": "단원7",
+     "baptismal": "세례명",
+     "role": "단원",
+     "appointed": "",
+     "active": true
+    }
+   ],
+   "schedule": {
+    "2026": {
+     "firstNo": 1097,
+     "skips": [
+      "2026-01-01"
+     ],
+     "weekday": 4
+    }
+   },
+   "place": "제2회합실",
+   "meetingTime": "20시 00분",
+   "spiritualDirector": "영성지도신부",
+   "mail": {
+    "to": [],
+    "cc": [],
+    "remindTo": [],
+    "autoSend": "monthEnd"
+   }
+  },
+  "jeongui": {
+   "name": "정의의 거울",
+   "order": 1,
+   "members": [],
+   "mail": {
+    "to": [],
+    "autoSend": "monthEnd",
+    "cc": [],
+    "remindTo": []
+   }
+  },
+  "sado": {
+   "name": "사도의 모후",
+   "order": 2,
+   "members": [],
+   "mail": {
+    "to": [],
+    "autoSend": "monthEnd",
+    "cc": [],
+    "remindTo": []
+   }
+  },
+  "sangji": {
+   "name": "상지의 옥좌",
+   "order": 4,
+   "members": [],
+   "mail": {
+    "to": [],
+    "autoSend": "monthEnd",
+    "cc": [],
+    "remindTo": []
+   }
+  }
+ },
+ "reports": {}
+}

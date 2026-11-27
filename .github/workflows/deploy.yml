@@ -1,0 +1,80 @@
+# 웹(Hosting)·Cloud Functions·보안 규칙을 Firebase 에 배포
+# main 에 push 하면 자동. Actions 탭에서 직접 실행할 수도 있어요(Claude API 키 넣기 포함).
+name: 웹·Functions 배포
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["app/**", "**/*.md", ".github/workflows/app-*.yml"]
+  workflow_dispatch:
+    inputs:
+      set_api_key:
+        description: "GitHub 비밀값 ANTHROPIC_API_KEY 를 Firebase 에 넣기 (처음 한 번, 또는 키를 바꿨을 때)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || 'legio-app' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: 준비물 확인
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::error::GitHub 비밀값 FIREBASE_SERVICE_ACCOUNT 가 없어요. README 의 'GitHub 자동 배포 연결'을 따라 넣어 주세요."
+            exit 1
+          fi
+
+      - name: Functions 패키지 설치
+        run: npm ci
+        working-directory: functions
+
+      - name: 테스트
+        run: npm test
+
+      - name: Functions 설정값 (APP_URL)
+        run: |
+          APP_URL="${{ vars.APP_URL }}"
+          [ -z "$APP_URL" ] && APP_URL="https://${PROJECT_ID}.web.app"
+          echo "APP_URL=${APP_URL}" > "functions/.env.${PROJECT_ID}"
+          echo "APP_URL=${APP_URL}"
+
+      - name: Google Cloud 로그인
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Claude API 키 넣기 (직접 실행에서 선택했을 때만)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.set_api_key }}
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::GitHub 비밀값 ANTHROPIC_API_KEY 가 없어요."; exit 1; fi
+          printf '%s' "$KEY" | npx -y firebase-tools@15 functions:secrets:set ANTHROPIC_API_KEY \
+            --data-file=- --project "$PROJECT_ID" --non-interactive --force
+
+      - name: 배포
+        run: |
+          npx -y firebase-tools@15 deploy \
+            --only hosting,functions,firestore,storage \
+            --project "$PROJECT_ID" --non-interactive --force
+
+      - name: 결과
+        run: |
+          echo "### 배포 완료" >> "$GITHUB_STEP_SUMMARY"
+          echo "앱 주소: https://${PROJECT_ID}.web.app" >> "$GITHUB_STEP_SUMMARY"
